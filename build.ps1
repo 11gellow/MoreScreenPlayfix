@@ -9,5 +9,7 @@ try {
         g++ -std=c++17 -O2 -Wall -static -o "$target.exe" "$target.cpp" -ldwmapi -luser32
         if ($LASTEXITCODE) {throw "$target build failed"}
     }
+    g++ -std=c++17 -O2 -Wall -static -mwindows -o MoreScreenPlayfix.exe Fix.cpp -ldwmapi -luser32
+    if ($LASTEXITCODE) {throw "Background build failed"}
     Copy-Item -LiteralPath .\Fix.exe -Destination .\FixProtect.exe -Force
 } finally { Pop-Location }

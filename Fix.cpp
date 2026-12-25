@@ -344,6 +344,9 @@ struct Engine {
 #ifndef FIX_TEST
 int main(int argc,char** argv){
     string op=argc==2?argv[1]:"";
+    // The GUI-subsystem login build runs without a console or persistent logs.
+    bool background=op=="--login";
+    if(background)op="--protect";
     if(op=="--stop"){
         HANDLE e=OpenEventW(EVENT_MODIFY_STATE,FALSE,eventName);
         if(!e){
@@ -372,16 +375,16 @@ int main(int argc,char** argv){
     if(!dpi||!dpi((HANDLE)-4))return 4;
     WNDCLASSW wc{};wc.hInstance=GetModuleHandleW(nullptr);wc.lpfnWndProc=fixMessages;wc.lpszClassName=L"MoreScreenPlayfixV2";
     if(!RegisterClassW(&wc)||!CreateWindowW(wc.lpszClassName,L"",0,0,0,0,0,nullptr,nullptr,wc.hInstance,nullptr))return 5;
-    CreateDirectoryA("logs",nullptr);
+    if(!background)CreateDirectoryA("logs",nullptr);
     auto run=stamp();
-    if(!timing::start("logs/stages-"+run+".csv"))return 7;
-    string path="logs/fix-"+run+".csv";
+    if(!background&&!timing::start("logs/stages-"+run+".csv"))return 7;
+    string path=background?"NUL":"logs/fix-"+run+".csv";
     Engine engine{};engine.preview=op=="--preview"||op=="--preview-protect";engine.protect=op=="--protect"||op=="--preview-protect";engine.log=fopen(path.c_str(),"wb");
     if(!engine.log)return 6;
     engine.console=IsWindowVisible(GetConsoleWindow())!=FALSE || GetFileType(GetStdHandle(STD_OUTPUT_HANDLE))==FILE_TYPE_PIPE;
     fprintf(engine.log,"time,action,hwnd,pid,app,x,y,to_x,to_y,error,w,h,to_w,to_h,maximized\n");
-    fprintf(engine.log,"%s,v2.6.1-hybrid-trace-%s-%s,0,0,,0,0,0,0,0,,,,,\n",stamp().c_str(),op.c_str()+2,elevated?"admin":"standard");
-    printf("MoreScreenPlayfix v2.6.1-hybrid %s | %s\nReturn to desktop before stopping. Ctrl+C or StopFix.cmd to stop.\n",op.c_str(),path.c_str());
+    fprintf(engine.log,"%s,v2.6.2-trace-%s-%s,0,0,,0,0,0,0,0,,,,,\n",stamp().c_str(),op.c_str()+2,elevated?"admin":"standard");
+    printf("MoreScreenPlayfix v2.6.2 %s | %s\nReturn to desktop before stopping. Ctrl+C or StopFix.cmd to stop.\n",op.c_str(),path.c_str());
     fflush(stdout);
     auto due=GetTickCount64();auto prevMetrics=metrics();
     while(WaitForSingleObject(quit,0)==WAIT_TIMEOUT){
