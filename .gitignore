@@ -1,0 +1,43 @@
+# Runtime data and diagnostics
+/logs/
+*.csv
+*.log
+*.etl
+*.dmp
+
+# Local compiled output
+*.exe
+*.dll
+*.obj
+*.o
+*.pdb
+*.ilk
+/build/
+/out/
+/bin/
+/dist/
+
+# Archived source snapshots
+/Fix-v*.cpp
+
+# Python and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+
+# Local workspace files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.tmp
+*.bak
+*~
+Thumbs.db
+[Dd]esktop.ini
+.DS_Store
