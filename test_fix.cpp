@@ -66,7 +66,8 @@ int main(){
     assert(plan(a,b,"left",neg,neg,dest)==Move && dest.y==-150);
     assert(anchor(a,{0,0,640,480}).empty());
     assert(anchor(a,{-20,0,40,40}).empty());
-    assert(anchor(a,a.at("left").area).empty());
+    assert(anchor(a,a.at("left").area)=="left");
+    assert(anchor(a,a.at("main").area).empty());
     auto changed=b;changed["bottom"].dpi=96;
     assert(plan(a,changed,"bottom",start,start,dest)==Skip);
     changed=b;changed.erase("left");assert(!compatible(a,changed));
@@ -74,6 +75,26 @@ int main(){
 
     Layout wide={{"primary",{{0,0,1920,1080},96,true}},{"other",{{1920,37,1680,1050},96,false}}};
     Layout small=wide;small["primary"].area={0,0,1280,960};small["other"].area.x=1280;
+    Box video=wide.at("other").area,videoSmall=small.at("other").area;
+    assert(anchor(wide,video)=="other");
+    assert(plan(wide,small,"other",video,video,dest)==Move && dest==videoSmall);
+    assert(plan(small,wide,"other",videoSmall,videoSmall,dest)==Move && dest==video);
+    assert(plan(wide,small,"other",video,videoSmall,dest)==AlreadyThere);
+    assert(plan(wide,small,"other",video,{1920,38,1680,1049},dest)==Changed);
+    auto resized=small;resized["other"].area.h--;
+    assert(plan(wide,resized,"other",video,video,dest)==Skip);
+    assert(plan(wide,small,"primary",wide.at("primary").area,wide.at("primary").area,dest)==Skip);
+    puts("PASS: secondary fullscreen round trip and primary exclusion");
+    wide["laptop"]={{3600,-183,2560,1600},144,false};
+    small["laptop"]={{2960,-183,2560,1600},144,false};
+    Box client{4240,-183,1922,1200},shifted{3600,-183,1922,1200};
+    assert(anchor(wide,client)=="laptop");
+    assert(plan(wide,small,"laptop",client,client,dest)==Move && dest==shifted);
+    assert(plan(small,wide,"laptop",shifted,shifted,dest)==Move && dest==client);
+    assert(anchor(wide,{4240,-183,1924,1200}).empty());
+    assert(anchor(wide,{3500,37,1200,750}).empty());
+    assert(plan(wide,small,"laptop",client,shifted,dest)==AlreadyThere);
+    puts("PASS: 150% DPI, two-pixel overhang, no double move");
     assert(!expandingPrimary(wide,small)&&expandingPrimary(small,wide));
     assert(!expandingPrimary(wide,wide)&&!expandingPrimary({},wide));
     // Steam, V2.6 round 6. Timeout at 1217 ms, bounds changed after 1948 ms.

@@ -30,12 +30,21 @@ inline bool compatible(const Layout& old, const Layout& next){
     }
     return true;
 }
+// Tolerate tiny frame overhangs on scaled displays without snapping the
+// window to a different size or accepting a substantially straddling window.
+inline bool onSecondary(const Display& d,Box r){
+    if(d.primary||!d.dpi)return false;
+    const Box a=d.area;
+    const int pad=std::min(4,int((2*d.dpi+95)/96));
+    return contains({a.x-pad,a.y-pad,a.w+2*pad,a.h+2*pad},r)
+        && contains(a,{r.x+r.w/2,r.y+r.h/2,1,1});
+}
 // An empty anchor stays empty across automatic changes. A window displaced
 // from the primary must not become a secondary candidate on the return trip.
 inline std::string anchor(const Layout& layout,Box r){
     for(auto& p:layout){
         const auto& d=p.second;
-        if(!d.primary && d.dpi && contains(d.area,r) && !(d.area==r))return p.first;
+        if(onSecondary(d,r))return p.first;
     }
     return {};
 }
@@ -44,9 +53,8 @@ inline Decision plan(const Layout& old,const Layout& next,const std::string& id,
                      Box before,Box actual,Box& target){
     if(id.empty() || !compatible(old,next) || !old.count(id))return Skip;
     auto a=old.at(id), b=next.at(id);
-    if(a.primary || !a.dpi || a.dpi!=b.dpi || a.area.w!=b.area.w ||
-       a.area.h!=b.area.h || a.area==b.area || !contains(a.area,before)
-       || before==a.area)return Skip;
+    if(!onSecondary(a,before) || a.dpi!=b.dpi || a.area.w!=b.area.w ||
+       a.area.h!=b.area.h || a.area==b.area)return Skip;
     target={before.x+b.area.x-a.area.x,before.y+b.area.y-a.area.y,before.w,before.h};
     if(actual==target)return AlreadyThere;
     return actual==before ? Move : Changed;
