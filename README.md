@@ -6,9 +6,15 @@ Windows 多显示器全屏游戏窗口补偿工具 · V2.6.2
 
 程序不修改显示器排列、游戏分辨率或显卡缩放配置，不注入游戏，不安装服务。登录自启动默认关闭。
 
+## 下载
+
+[下载 V2.6.2 Windows x64 免安装包](https://github.com/11gellow/MoreScreenPlayfix/releases/download/v2.6.2/MoreScreenPlayfix-v2.6.2-win-x64.zip) · [发布说明和 SHA256 校验文件](https://github.com/11gellow/MoreScreenPlayfix/releases/tag/v2.6.2)
+
+请先解压整个 ZIP。手动启动和登录自启动二选一即可。首次使用建议在正常桌面分辨率下双击 StartProtect.cmd 试用。
+
 ## 登录自启动
 
-完整解压后，双击 **AutoStart.cmd** 查看当前用户的设置。选择模式后，下次登录 Windows 生效。启动后没有控制台，不写诊断日志，不需要打开 Codex。自动模式同时开启副屏补偿和主屏保护。
+完整解压后，双击 **AutoStart.cmd** 查看当前用户的设置。选择模式后，下次登录 Windows 生效。启动后没有控制台，不写诊断日志。自动模式同时开启副屏补偿和主屏保护。
 
 | 选项 | 效果 |
 | --- | --- |
