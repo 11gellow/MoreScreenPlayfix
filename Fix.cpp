@@ -382,8 +382,8 @@ int main(int argc,char** argv){
     if(!engine.log)return 6;
     engine.console=IsWindowVisible(GetConsoleWindow())!=FALSE || GetFileType(GetStdHandle(STD_OUTPUT_HANDLE))==FILE_TYPE_PIPE;
     fprintf(engine.log,"time,action,hwnd,pid,app,x,y,to_x,to_y,error,w,h,to_w,to_h,maximized\n");
-    fprintf(engine.log,"%s,v2.6.3-test-trace-%s-%s,0,0,,0,0,0,0,0,,,,,\n",stamp().c_str(),op.c_str()+2,elevated?"admin":"standard");
-    printf("MoreScreenPlayfix v2.6.3-test %s | %s\nReturn to desktop before stopping. Ctrl+C or StopFix.cmd to stop.\n",op.c_str(),path.c_str());
+    fprintf(engine.log,"%s,v2.6.3-trace-%s-%s,0,0,,0,0,0,0,0,,,,,\n",stamp().c_str(),op.c_str()+2,elevated?"admin":"standard");
+    printf("MoreScreenPlayfix v2.6.3 %s | %s\nReturn to desktop before stopping. Ctrl+C or StopFix.cmd to stop.\n",op.c_str(),path.c_str());
     fflush(stdout);
     auto due=GetTickCount64();auto prevMetrics=metrics();
     while(WaitForSingleObject(quit,0)==WAIT_TIMEOUT){

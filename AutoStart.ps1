@@ -25,7 +25,7 @@ function Get-LoginTask {
 }
 function New-LoginDefinition {
     $def=$service.NewTask(0)
-    $def.RegistrationInfo.Description='MoreScreenPlayfix 2.6.2 | 登录后启动主屏保护和副屏补偿'
+    $def.RegistrationInfo.Description='MoreScreenPlayfix 2.6.3 | 登录后启动主屏保护和副屏补偿'
     $def.Principal.UserId=$sid
     $def.Principal.LogonType=3
     $def.Principal.RunLevel=1
@@ -48,7 +48,7 @@ function Write-LoginLink([string]$Path){
     $shortcut.TargetPath=$source
     $shortcut.WorkingDirectory=$PSScriptRoot
     $shortcut.Arguments='--login'
-    $shortcut.Description='MoreScreenPlayfix 2.6.2'
+    $shortcut.Description='MoreScreenPlayfix 2.6.3'
     $shortcut.Save()
 }
 function Show-LoginState {
@@ -80,7 +80,7 @@ if($Mode -eq 'Check'){
     return
 }
 if($Mode -eq 'Menu' -or $Mode -eq 'Status'){
-    Write-Host 'MoreScreenPlayfix 2.6.2  |  登录自启动'
+    Write-Host 'MoreScreenPlayfix 2.6.3  |  登录自启动'
     Show-LoginState
     if($Mode -eq 'Status'){return}
     Write-Host '1  启用普通模式（保留解压文件夹）'

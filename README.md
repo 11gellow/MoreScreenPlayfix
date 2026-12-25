@@ -10,13 +10,13 @@ The tool leaves your display arrangement, game resolution and GPU scaling settin
 
 ## Download
 
-[Download v2.6.2 for Windows x64](https://github.com/11gellow/MoreScreenPlayfix/releases/download/v2.6.2/MoreScreenPlayfix-v2.6.2-win-x64.zip) · [Release notes and SHA-256 checksums](https://github.com/11gellow/MoreScreenPlayfix/releases/tag/v2.6.2)
+[Download v2.6.3 for Windows x64](https://github.com/11gellow/MoreScreenPlayfix/releases/download/v2.6.3/MoreScreenPlayfix-v2.6.3-win-x64.zip) · [Release notes and SHA-256 checksums](https://github.com/11gellow/MoreScreenPlayfix/releases/tag/v2.6.3)
 
 The portable ZIP supports Windows 10 version 1703 or later and Windows 11 on x64. Extract the entire archive to a writable folder. No compiler or Python installation is required for normal use.
 
 ## Quick start
 
-1. At your usual desktop resolution, arrange your windows. Keep each secondary display window fully inside its screen, including the borders.
+1. At your usual desktop resolution, arrange your windows. Keep each window on one display. Fullscreen video on a secondary display is supported.
 2. Double-click **StartProtect.cmd** and leave the console open. Wait about a second for the tool to record your layout.
 3. Switch into a fullscreen game that changes the display resolution. Use Alt+Tab to return to the desktop and check that your windows return to their original positions.
 4. To stop the tool, return to the desktop, let the windows settle and double-click **StopFix.cmd**.
@@ -27,7 +27,7 @@ Only one instance can run at a time. Stop the current instance before switching 
 | --- | --- |
 | `PreviewFix.cmd` | Preview moves on secondary displays without moving windows. |
 | `PreviewProtect.cmd` | Preview changes on both primary and secondary displays. |
-| `StartFix.cmd` | Reposition ordinary windows on secondary displays only. |
+| `StartFix.cmd` | Reposition eligible windows on secondary displays, including fullscreen video. |
 | `StartProtect.cmd` | Also protect ordinary and maximized background windows on the primary display. |
 | `StartFixAdmin.cmd` / `StartProtectAdmin.cmd` | Run the corresponding mode as administrator to handle elevated applications. |
 | `StopFix.cmd` | Stop the active instance, including a preview or background instance. |
@@ -51,7 +51,7 @@ If Windows blocks the unsigned PowerShell script, verify the download and review
 
 ## How it works and limitations
 
-- The tool identifies each display and calculates how far its desktop origin moved. Secondary display compensation requires the display's own resolution and DPI to remain unchanged. Minimized, always-on-top, tool and owned windows may be skipped, as may windows you are dragging.
+- The tool identifies each display and calculates how far its desktop origin moved. A fullscreen window can follow its secondary display. The tool allows small frame overhangs of up to 2 pixels at 100% scaling or 3 pixels at 150%, capped at 4 pixels. Secondary display compensation requires the display's own resolution and DPI to remain unchanged. Minimized, always-on-top, tool and owned windows may be skipped, as may windows you are dragging.
 - When the primary resolution shrinks, the tool submits adjustments in sequence. When it expands, it processes up to four groups concurrently, preserving the order of windows within each process. A change to the set of displays or the primary display resets the baseline.
 - Primary display protection restores a window only if its identity, state and temporary bounds still match. If an adjustment times out, the tool keeps the original bounds and checks for late changes for up to five seconds after the original desktop layout returns. Applications that enforce a minimum size, rearrange themselves or reject adjustments may prevent restoration.
 - Compensation happens after a display change, so a brief jump may still be visible. Window bounds can include invisible borders. Timing data measures window geometry changes and cannot establish when pixels appeared on screen or how fast the game rendered frames.

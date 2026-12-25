@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-Windows 多显示器全屏游戏窗口补偿工具 · V2.6.2
+Windows 多显示器全屏游戏窗口补偿工具 · V2.6.3
 
 当全屏游戏降低主屏分辨率时，Windows 可能改变副屏的桌面坐标。MoreScreenPlayfix 记录切换前的布局，尽量让窗口保持在原显示器上的相对位置。可选的主屏保护会临时调整越界的后台窗口，并在返回桌面时恢复。
 
@@ -10,7 +10,7 @@ Windows 多显示器全屏游戏窗口补偿工具 · V2.6.2
 
 ## 下载
 
-[下载 V2.6.2 Windows x64 免安装包](https://github.com/11gellow/MoreScreenPlayfix/releases/download/v2.6.2/MoreScreenPlayfix-v2.6.2-win-x64.zip) · [发布说明和 SHA256 校验文件](https://github.com/11gellow/MoreScreenPlayfix/releases/tag/v2.6.2)
+[下载 V2.6.3 Windows x64 免安装包](https://github.com/11gellow/MoreScreenPlayfix/releases/download/v2.6.3/MoreScreenPlayfix-v2.6.3-win-x64.zip) · [发布说明和 SHA256 校验文件](https://github.com/11gellow/MoreScreenPlayfix/releases/tag/v2.6.3)
 
 请先解压整个 ZIP。手动启动和登录自启动二选一即可。首次使用建议在正常桌面分辨率下双击 StartProtect.cmd 试用。
 
@@ -45,14 +45,14 @@ Windows 多显示器全屏游戏窗口补偿工具 · V2.6.2
 | --- | --- |
 | PreviewFix.cmd | 仅预览副屏补偿 |
 | PreviewProtect.cmd | 预览副屏补偿及主屏保护 |
-| StartFix.cmd | 只补偿副屏 |
+| StartFix.cmd | 只补偿副屏，包括全屏视频窗口 |
 | StartProtect.cmd | 补偿副屏并保护主屏普通及最大化窗口 |
 | StartFixAdmin.cmd / StartProtectAdmin.cmd | 对应的管理员模式，适用于需要调整已提权应用的情况 |
 | StopFix.cmd | 停止补偿或预览，建议先回到正常桌面 |
 
 ## 工作方式与限制
 
-- 按显示器标识和原点变化计算位移。副屏窗口需完整位于屏内，且副屏自身分辨率和 DPI 保持不变。最小化、置顶、工具、附属和正在拖动的窗口等可能被跳过。
+- 按显示器标识和原点变化计算位移。支持副屏全屏视频窗口。副屏分辨率和 DPI 需保持不变。允许边框少量越界，100% 缩放下最多 2 像素，150% 下最多 3 像素，最高 4 像素。最小化、置顶、工具、附属和正在拖动的窗口等可能被跳过。
 - 主屏缩小时串行提交。恢复到较大分辨率时按进程分组，最多四路并发，同进程内保持顺序。显示器集合或主屏改变时重新建立基线。
 - 主屏保护只在窗口身份、状态和临时矩形匹配时恢复。保护请求验证超时后保留原始信息，返回原桌面后最多再观察 5 秒，处理迟到的缩放。应用自行排版、限制尺寸或拒绝调整时仍可能无法恢复。
 - 工具在布局变化后补偿，切换瞬间仍可能短暂跳动。窗口坐标包含不可见边框。验证结果反映窗口矩形变化，不能代表屏幕实际呈现时间或游戏帧率。
