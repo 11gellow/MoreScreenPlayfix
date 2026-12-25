@@ -1,73 +1,82 @@
 # MoreScreenPlayfix
 
-Windows 多显示器全屏游戏窗口补偿工具 · V2.6.2
+**English** · [简体中文](README.cn.md)
 
-当全屏游戏降低主屏分辨率时，Windows 可能改变副屏的桌面坐标。MoreScreenPlayfix 记录切换前的布局，尽量让窗口保持在原显示器上的相对位置。可选的主屏保护会临时调整越界的后台窗口，并在返回桌面时恢复。
+Keep windows in place on a multi-monitor Windows desktop when a fullscreen game changes the resolution of your primary display.
 
-程序不修改显示器排列、游戏分辨率或显卡缩放配置，不注入游戏，不安装服务。登录自启动默认关闭。
+When the primary display shrinks, Windows can shift the desktop coordinates of your other displays. MoreScreenPlayfix moves eligible windows back to their original positions relative to each display. Optional primary display protection also moves or resizes background windows that spill onto another screen, then restores them when you return to the desktop.
 
-## 下载
+The tool leaves your display arrangement, game resolution and GPU scaling settings unchanged. It does not inject code into games or install a service. Automatic startup is off by default.
 
-[下载 V2.6.2 Windows x64 免安装包](https://github.com/11gellow/MoreScreenPlayfix/releases/download/v2.6.2/MoreScreenPlayfix-v2.6.2-win-x64.zip) · [发布说明和 SHA256 校验文件](https://github.com/11gellow/MoreScreenPlayfix/releases/tag/v2.6.2)
+## Download
 
-请先解压整个 ZIP。手动启动和登录自启动二选一即可。首次使用建议在正常桌面分辨率下双击 StartProtect.cmd 试用。
+[Download v2.6.2 for Windows x64](https://github.com/11gellow/MoreScreenPlayfix/releases/download/v2.6.2/MoreScreenPlayfix-v2.6.2-win-x64.zip) · [Release notes and SHA-256 checksums](https://github.com/11gellow/MoreScreenPlayfix/releases/tag/v2.6.2)
 
-## 登录自启动
+The portable ZIP supports Windows 10 version 1703 or later and Windows 11 on x64. Extract the entire archive to a writable folder. No compiler or Python installation is required for normal use.
 
-完整解压后，双击 **AutoStart.cmd** 查看当前用户的设置。选择模式后，下次登录 Windows 生效。启动后没有控制台，不写诊断日志。自动模式同时开启副屏补偿和主屏保护。
+## Quick start
 
-| 选项 | 效果 |
+1. At your usual desktop resolution, arrange your windows. Keep each secondary display window fully inside its screen, including the borders.
+2. Double-click **StartProtect.cmd** and leave the console open. Wait about a second for the tool to record your layout.
+3. Switch into a fullscreen game that changes the display resolution. Use Alt+Tab to return to the desktop and check that your windows return to their original positions.
+4. To stop the tool, return to the desktop, let the windows settle and double-click **StopFix.cmd**.
+
+Only one instance can run at a time. Stop the current instance before switching modes, including when leaving a preview.
+
+| Script | What it does |
 | --- | --- |
-| 1 普通模式 | 在当前用户的启动文件夹创建快捷方式。请保留解压目录，移动后重新启用。 |
-| 2 管理员模式 | 适合需要调整管理员窗口的用户。由当前管理员账户授权，复制后台程序到 Program Files 下的专用目录，并创建当前用户登录后延迟 10 秒运行的计划任务。 |
-| 3 关闭 | 移除自启动设置，不结束当前实例。 |
-| 0 退出 | 不更改设置。 |
+| `PreviewFix.cmd` | Preview moves on secondary displays without moving windows. |
+| `PreviewProtect.cmd` | Preview changes on both primary and secondary displays. |
+| `StartFix.cmd` | Reposition ordinary windows on secondary displays only. |
+| `StartProtect.cmd` | Also protect ordinary and maximized background windows on the primary display. |
+| `StartFixAdmin.cmd` / `StartProtectAdmin.cmd` | Run the corresponding mode as administrator to handle elevated applications. |
+| `StopFix.cmd` | Stop the active instance, including a preview or background instance. |
 
-建议先在桌面双击 StartProtect.cmd 或 StartProtectAdmin.cmd 测试效果。自启动和手动启动共用单实例保护。若要暂时退出，回到桌面后双击 StopFix.cmd，下次登录仍会自启。
+## Start automatically at sign-in
 
-更新或卸载前先运行 StopFix.cmd，再用 AutoStart.cmd 选择 3。若后台文件仍在使用，停止后再次选择 3。更新后请在新目录重新启用自启动。若 Windows 拒绝运行下载的未签名脚本，请先检查来源与文件内容，确认可信后在 AutoStart.ps1 文件属性中解除锁定。受组织策略限制时请联系管理员。
+Double-click **AutoStart.cmd** to view the current user's settings. The menu is in Chinese. Enter a number from the table below. Changes take effect the next time you sign in to Windows.
 
-## 构建
+| Option | Effect |
+| --- | --- |
+| **1** Standard | Creates a shortcut in your Startup folder. Keep the extracted folder in place. If you move it, enable startup again. |
+| **2** Administrator | With approval from the current administrator account, copies the background executable to a dedicated folder under Program Files and schedules it to run 10 seconds after you sign in. Use this mode for elevated applications. |
+| **3** Disable | Removes automatic startup without stopping the running instance. |
+| **0** Exit | Leaves the settings unchanged. |
 
-使用 Windows 10 1703 或更新版本、PowerShell 和支持 C++17 的 MinGW-w64 g++。将 g++ 加入 PATH。在项目目录运行以下命令。重新编译前，请先返回桌面并退出要覆盖的程序。
+Both startup modes enable secondary display compensation and primary display protection. They run without a console or diagnostic logs. To stop the tool for the current session only, use `StopFix.cmd`. It will start again at your next sign-in.
+
+**Updating or uninstalling** — Run `StopFix.cmd`, then select **3** in the old folder's `AutoStart.cmd` menu. If the background executable was still in use, stop it and select **3** again. After updating, enable startup from the new folder.
+
+If Windows blocks the unsigned PowerShell script, verify the download and review the script first. If you trust it, open the properties of `AutoStart.ps1` and select **Unblock**. On a managed device, contact your administrator if organizational policy prevents execution.
+
+## How it works and limitations
+
+- The tool identifies each display and calculates how far its desktop origin moved. Secondary display compensation requires the display's own resolution and DPI to remain unchanged. Minimized, always-on-top, tool and owned windows may be skipped, as may windows you are dragging.
+- When the primary resolution shrinks, the tool submits adjustments in sequence. When it expands, it processes up to four groups concurrently, preserving the order of windows within each process. A change to the set of displays or the primary display resets the baseline.
+- Primary display protection restores a window only if its identity, state and temporary bounds still match. If an adjustment times out, the tool keeps the original bounds and checks for late changes for up to five seconds after the original desktop layout returns. Applications that enforce a minimum size, rearrange themselves or reject adjustments may prevent restoration.
+- Compensation happens after a display change, so a brief jump may still be visible. Window bounds can include invisible borders. Timing data measures window geometry changes and cannot establish when pixels appeared on screen or how fast the game rendered frames.
+
+## Build from source
+
+Install PowerShell and MinGW-w64 with a C++17-capable `g++` on your `PATH`. Return to the desktop and stop any programs you are about to replace. From the project directory, run
 
 ~~~powershell
 .\build.ps1
 ~~~
 
-## 使用
+## Diagnostics and tests
 
-在正常桌面分辨率下启动，给程序约一秒记录初始布局，然后切入全屏游戏。一次只运行一个补偿或预览实例。先用预览模式检查候选窗口，退出预览后再启动补偿。
+Manual sessions write `logs/fix-*.csv`. A result of `verified` means the observed window matched its target. The tool uses `verified-late` for delayed confirmation and `not-verified` when it could not confirm the change within the verification period. For the first 15 minutes, it also writes `logs/stages-*.csv`. Pair each `submit` event with its `returned` event by window handle within the same display change.
 
-| 入口 | 功能 |
-| --- | --- |
-| PreviewFix.cmd | 仅预览副屏补偿 |
-| PreviewProtect.cmd | 预览副屏补偿及主屏保护 |
-| StartFix.cmd | 只补偿副屏 |
-| StartProtect.cmd | 补偿副屏并保护主屏普通及最大化窗口 |
-| StartFixAdmin.cmd / StartProtectAdmin.cmd | 对应的管理员模式，适用于需要调整已提权应用的情况 |
-| StopFix.cmd | 停止补偿或预览，建议先回到正常桌面 |
-
-## 工作方式与限制
-
-- 按显示器标识和原点变化计算位移。副屏窗口需完整位于屏内，且副屏自身分辨率和 DPI 保持不变。最小化、置顶、工具、附属和正在拖动的窗口等可能被跳过。
-- 主屏缩小时串行提交。恢复到较大分辨率时按进程分组，最多四路并发，同进程内保持顺序。显示器集合或主屏改变时重新建立基线。
-- 主屏保护只在窗口身份、状态和临时矩形匹配时恢复。保护请求验证超时后保留原始信息，返回原桌面后最多再观察 5 秒，处理迟到的缩放。应用自行排版、限制尺寸或拒绝调整时仍可能无法恢复。
-- 工具在布局变化后补偿，切换瞬间仍可能短暂跳动。窗口坐标包含不可见边框。验证结果反映窗口矩形变化，不能代表屏幕实际呈现时间或游戏帧率。
-
-## 本地诊断和测试
-
-补偿日志保存在 logs/fix-*.csv。verified 表示验证通过，verified-late 表示延迟确认，not-verified 表示在验证期限内未确认。启动后前 15 分钟的分段计时写入 logs/stages-*.csv。按窗口句柄配对 submit 和 returned 事件。
-
-Start.cmd 启动独立只读观察器，默认运行 15 分钟，Stop.cmd 可提前停止。安装 Python 3 后可生成 report.csv。另可运行下列命令，在 900 秒内独立采样启动时的候选窗口和前台变化。
+The source build includes additional diagnostic tools. Run `Start.cmd` for a 15-minute read-only observation session or `Stop.cmd` to end it early. With Python 3 installed, the observer script can generate `report.csv`. To sample the initial set of eligible windows and track foreground changes independently for 900 seconds, run
 
 ~~~powershell
 .\Probe.exe 900
 ~~~
 
-日志可能包含应用名称、进程号、窗口句柄、显示器标识散列、时间和坐标。数据仅保存在本地，分享前请检查内容。
+Logs stay on your computer. Review them before sharing because they may include application names, process IDs, window handles, hashed display identifiers, timestamps and coordinates.
 
-运行测试需要 Python 3 和上述构建环境。
+To run the tests, install Python 3 alongside the build tools and run
 
 ~~~powershell
 .\build.ps1 -Tests
@@ -75,4 +84,4 @@ Start.cmd 启动独立只读观察器，默认运行 15 分钟，Stop.cmd 可提
 python -m unittest test_analysis
 ~~~
 
-inspect.exe 可只读检查候选窗口。使用 python replay.py 加上观察器会话目录路径，可回放副屏位移策略。测试程序用自身的隐藏窗口验证 Windows API，不移动用户的应用窗口。
+Use `inspect.exe` to inspect eligible windows without moving them. To replay secondary display adjustments, run `python replay.py` followed by the path to an observer session directory. The Windows API tests use their own hidden windows and leave your application windows untouched.
